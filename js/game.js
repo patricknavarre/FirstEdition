@@ -27,6 +27,11 @@ addEventListener('pointerdown', e => { snd.start(); if (e.pointerType === 'touch
 document.querySelectorAll('#pad button').forEach(b => { const k = b.dataset.k, set = v => e => { e.preventDefault(); touch[k] = v; b.classList.toggle('on', !!v); }; b.addEventListener('pointerdown', set(1)); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(n, set(0)); });
 { const el = $('stick'), nub = el.firstElementChild; let id = null; const mv = e => { if (e.pointerId !== id) return; const r = el.getBoundingClientRect(); let x = (e.clientX - r.left - 68) / 52, y = (e.clientY - r.top - 68) / 52; const l = Math.max(1, Math.hypot(x, y)); stick.x = x / l; stick.y = y / l; nub.style.transform = `translate(${stick.x * 40}px,${stick.y * 40}px)`; };
   el.addEventListener('pointerdown', e => { id = e.pointerId; el.setPointerCapture(id); mv(e); }); el.addEventListener('pointermove', mv); for (const n of ['pointerup', 'pointercancel']) el.addEventListener(n, () => { id = null; stick.x = stick.y = 0; nub.style.transform = ''; }); }
+// Phones: keep the browser from treating play as a gesture. Two thumbs down reads as a pinch and quick taps as a double-tap zoom,
+// and a zoomed page swallows the controls. Menus still scroll and click with one finger.
+{ const stop = e => { if (e.cancelable) e.preventDefault(); }, ui = e => e.target.closest?.('#menu, .veil'), o = { passive: false };
+  for (const n of ['touchstart', 'touchmove', 'touchend']) document.addEventListener(n, e => { if (!ui(e) || e.touches.length > 1) stop(e); }, o);
+  for (const n of ['gesturestart', 'gesturechange', 'gestureend', 'dblclick', 'contextmenu']) document.addEventListener(n, stop, o); }
 let gp = null, navT = 0;
 function readInput() {
   gp = null; try { for (const g of navigator.getGamepads?.() || []) if (g?.connected) { gp = g; break; } } catch { }
