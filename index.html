@@ -50,8 +50,9 @@ button[aria-pressed=true]{background:var(--ink);color:#fff}.go{background:var(--
 #hint{position:absolute;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));text-align:center;font-size:20px;font-weight:600}
 #pad{position:fixed;inset:0;pointer-events:none}#pad button{position:absolute;pointer-events:auto;width:62px;height:62px;border-radius:50%;padding:0;background:#15171c88;color:#fff;border:2px solid #fff9;font-size:24px;touch-action:none}#pad button.on{background:#fff;color:#111}
 #stick{position:absolute;left:calc(22px + env(safe-area-inset-left));bottom:calc(26px + env(safe-area-inset-bottom));width:136px;height:136px;border-radius:50%;background:#15171c55;border:2px solid #fff8;pointer-events:auto;touch-action:none}#stick i{position:absolute;left:37px;top:37px;width:62px;height:62px;border-radius:50%;background:#fffc}
-@media(max-height:480px){#pad [data-k=L]{left:166px!important;bottom:100px!important}#pad [data-k=R]{right:236px!important;bottom:26px!important}}
+@media(max-height:480px) and (min-width:560px){#pad [data-k=L]{left:176px!important;bottom:26px!important}#pad [data-k=R]{right:236px!important;bottom:26px!important}}
 body.touch #tl{bottom:auto;top:38%}body.touch #tr{bottom:auto;top:38%}body.touch #hint{bottom:auto;top:116px;padding:0 20px}
+@media(max-height:480px) and (min-width:560px){body.touch #tl,body.touch #tr{top:112px;padding:5px 12px;font-size:19px}body.touch #tr{top:126px}body.touch #hint{padding:0 175px;font-size:18px;line-height:1.2}}
 </style>
 <div id="hud" hidden>
   <div class="top"><div><div class="n" id="score">0</div><small id="deliv"></small></div><div id="bar"><i></i><b></b></div><div class="r"><div class="n" id="papers">12</div><small>papers</small><div id="lives"></div></div></div>
@@ -60,7 +61,7 @@ body.touch #tl{bottom:auto;top:38%}body.touch #tr{bottom:auto;top:38%}body.touch
 <div id="pad" hidden>
   <div id="stick"><i></i></div>
   <button data-k="hop" style="right:92px;bottom:26px" aria-label="Hop">✕</button><button data-k="sup" style="right:24px;bottom:88px" aria-label="Superman">○</button><button data-k="whip" style="right:160px;bottom:88px" aria-label="Tailwhip">□</button><button data-k="cam" style="right:92px;bottom:150px" aria-label="Change camera">△</button>
-  <button data-k="R" style="right:24px;bottom:232px" aria-label="Throw right">R1</button><button data-k="L" style="left:24px;bottom:232px" aria-label="Throw left">L1</button><button data-k="pedal" style="left:166px;bottom:26px" aria-label="Sprint">R2</button><button data-k="pause" style="left:50%;margin-left:-24px;top:64px;width:48px;height:44px;border-radius:8px;font-size:17px" aria-label="Pause">II</button>
+  <button data-k="R" style="right:24px;bottom:232px" aria-label="Throw right">R1</button><button data-k="L" style="left:24px;bottom:232px" aria-label="Throw left">L1</button><button data-k="pause" style="left:50%;margin-left:-24px;top:64px;width:48px;height:44px;border-radius:8px;font-size:17px" aria-label="Pause">II</button>
 </div>
 <style>
 .veil{position:fixed;inset:0;background:#15171c99;display:grid;place-items:center;padding:16px;overflow:auto;touch-action:pan-y}.card{background:var(--sheet);width:min(640px,100%);padding:26px 30px;box-shadow:0 20px 60px #0008}.card h2{font-size:38px;border-bottom:6px double var(--rule);padding-bottom:10px;margin-bottom:14px}
@@ -74,7 +75,7 @@ body.touch #tl{bottom:auto;top:38%}body.touch #tr{bottom:auto;top:38%}body.touch
 </style>
 <div class="veil nav" id="help" hidden><div class="card"><h2>Controls</h2><div style="overflow-x:auto"><table><tr><th>Action</th><th>PS5 controller</th><th>Keyboard</th></tr>
 <tr><td>Steer</td><td>Left stick</td><td>A / D or arrows</td></tr><tr><td>Sprint / brake</td><td>R2 / L2</td><td>W / S</td></tr><tr><td>Throw left / right</td><td>L1 / R1</td><td>Q / E</td></tr><tr><td>Reach the porch</td><td>Hold, then release</td><td>Hold, then release</td></tr><tr><td>Hop</td><td>✕</td><td>Space</td></tr><tr><td>Camera</td><td>△</td><td>C</td></tr>
-<tr><td>In the air: flip</td><td>Stick up / down</td><td>W / S</td></tr><tr><td>In the air: spin</td><td>Stick left / right</td><td>A / D</td></tr><tr><td>Tailwhip, superman</td><td>□, ○</td><td>J, K</td></tr><tr><td>No-hander, tabletop</td><td>L1, R1</td><td>Q, E</td></tr><tr><td>Pause / mute</td><td>Options</td><td>P / M</td></tr></table></div>
+<tr><td>In the air: flip</td><td>Stick up / down</td><td>W / S</td></tr><tr><td>In the air: spin</td><td>Stick left / right</td><td>A / D</td></tr><tr><td>Tailwhip, superman</td><td>□, ○</td><td>J, K</td></tr><tr><td>No-hander, tabletop</td><td>L1, R1</td><td>Q, E</td></tr><tr><td>Pause / mute</td><td>Options</td><td>P / M</td></tr></table></div><p>On a phone, use the on-screen buttons. Push the stick forward to sprint, pull back to brake.</p>
 <div class="row"><button class="go" data-close>Got it</button></div></div></div>
 <div class="veil nav" id="paused" hidden><div class="card"><h2>Taking a breather</h2><div class="row"><button class="go" id="resume">Keep riding</button><button id="restart">Restart route</button><button id="how2">Controls</button><button id="mute">Sound: on</button><button id="quit">Quit to menu</button></div></div></div>
 <div class="veil nav" id="result" hidden><article id="page"><header><h2 id="mast"></h2><div id="dateline"></div></header><h3 id="headline"></h3><div class="cols"><figure><canvas id="shot" width="720" height="450"></canvas><figcaption id="cap"></figcaption></figure><div><dl id="tally"></dl><p id="story"></p></div></div><div class="row"><button class="go" id="next"></button><button id="again">Ride it again</button><button id="tomenu">Menu</button></div></article></div>

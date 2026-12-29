@@ -40,7 +40,7 @@ function readInput() {
   if (gp && (gx || gy || gp.buttons.some(q => q.pressed))) { device = 'pad'; document.body.classList.remove('touch'); }
   const k = c => key[c] ? 1 : 0, kx = (k('KeyD') || k('ArrowRight')) - (k('KeyA') || k('ArrowLeft')), up = k('KeyW') || k('ArrowUp'), dn = k('KeyS') || k('ArrowDown');
   const n = {
-    x: clamp(kx + gx + stick.x, -1, 1), y: clamp(dn - up + gy + stick.y, -1, 1), pedal: up || b(7) || touch.pedal || 0, brake: dn || b(6) || (stick.y > .8 && Math.abs(stick.x) < .4 ? 1 : 0),
+    x: clamp(kx + gx + stick.x, -1, 1), y: clamp(dn - up + gy + stick.y, -1, 1), pedal: up || b(7) || (stick.y < -.55 ? 1 : 0), brake: dn || b(6) || (stick.y > .8 && Math.abs(stick.x) < .4 ? 1 : 0),
     hop: k('Space') || b(0) || touch.hop || 0, sup: k('KeyK') || b(1) || touch.sup || 0, whip: k('KeyJ') || b(2) || touch.whip || 0, cam: k('KeyC') || b(3) || touch.cam || 0, L: k('KeyQ') || b(4) || touch.L || 0, R: k('KeyE') || b(5) || touch.R || 0, pause: k('KeyP') || k('Escape') || b(9) || touch.pause || 0
   };
   const e = {}; for (const q of ['hop', 'cam', 'pause', 'sup', 'whip', 'L', 'R']) { e[q] = n[q] && !prev[q]; e['-' + q] = !n[q] && prev[q]; } n.e = e; n.gx = gx; n.gy = gy; n.padX = b(0); n.padO = b(1); n.padXe = n.padX && !prev.padX; n.padOe = n.padO && !prev.padO; prev = n; return n;
@@ -115,7 +115,7 @@ const lift = d => Math.abs(d) < ROAD ? 0 : CURB;
 function ramp(s, d) { if (s > W.L) return Math.abs(d) < 6.45 ? dirt(s - W.L) : 0; for (const k of kickers) if (s >= k.s && s < k.s + k.len && Math.abs(d - k.d) < k.w) return k.h * Math.pow((s - k.s) / k.len, 1.35); return 0; }
 
 function menu() { for (const i of ['paused', 'result', 'hud', 'pad', 'help']) show(i, false); show('menu'); load(); state = 'menu'; menuUI(); resize(); focusFirst(); }
-function begin() { snd.start(); for (const i of ['menu', 'paused', 'result']) show(i, false); resize(); load(); show('hud'); show('pad', device === 'touch'); state = 'count'; S.cd = 3.2; S.lastCd = 4; drawHud(true); $('pops').replaceChildren(); cam.init = false; document.activeElement?.blur?.(); const n = device; hint(`${glyph('L1 / R1', 'Q / E')} throws at green markers. Tap for the mailbox, hold for the porch.`, 9); }
+function begin() { snd.start(); for (const i of ['menu', 'paused', 'result']) show(i, false); resize(); load(); show('hud'); show('pad', device === 'touch'); state = 'count'; S.cd = 3.2; S.lastCd = 4; drawHud(true); $('pops').replaceChildren(); cam.init = false; document.activeElement?.blur?.(); const n = device; hint(`${glyph('L1 / R1', 'Q / E')} throws at green markers. Tap for the mailbox, hold for the porch.${n === 'touch' ? ' Push the stick forward to sprint.' : ''}`, 9); }
 
 // ---- scoring helpers
 const score = (n, label, cls) => { S.score = Math.max(0, S.score + n); if (label) pop(`${label} ${n > 0 ? '+' : n < 0 ? '−' : ''}${n ? Math.abs(n) : ''}`, cls || (n < 0 ? 'bad' : '')); };
@@ -190,14 +190,15 @@ function step(n, dt) {
   // height
   const G1 = gnd(S.s, S.d), g1 = G1 - lift(S.d), vg = (g1 - g0) / dt;
   if (!S.air) {
-    if (S.vg > 1.6 && vg < S.vg - 1.5) { S.air = true; S.airT = 0; S.launch = true; S.vy = Math.min(S.vg * .88, 11) + (S.pop || 0); S.top = S.y; S.trickT = {}; S.flipIn = S.spinIn = 0; S.pop = 0; if (bmx) hint(''); snd.play('hop'); S.y += S.vy * dt; }
+    if (S.vg > 1.6 && vg < S.vg - 1.5) { S.air = true; S.airT = 0; S.launch = true; S.latch = Math.abs(n.y) > .3;  S.vy = Math.min(S.vg * .88, 11) + (S.pop || 0); S.top = S.y; S.trickT = {}; S.flipIn = S.spinIn = 0; S.pop = 0; if (bmx) hint(''); snd.play('hop'); S.y += S.vy * dt; }
     else if (g1 < g0 - .32) { S.air = true; S.airT = 0; S.launch = false; S.vy = 0; S.trickT = {}; }
     else { S.y = G1; if (n.e.hop) { if (S.vg > 1.2) { S.pop = 1.3; } else { S.air = true; S.airT = 0; S.launch = false; S.vy = T.hop; S.y += .02; S.trickT = {}; snd.play('hop'); } } }
     S.vg = vg; S.pitch = damp(S.pitch, Math.atan2(vg, Math.max(3, S.v)), 16, dt);
   } else {
     S.airT += dt; S.vy -= T.g * dt; S.y += S.vy * dt; S.vg = 0; S.pitch = damp(S.pitch, Math.atan2(S.vy, S.v) * .55, 3, dt);
     if (tricking && S.airT > .06) {
-      const fi = bmx && Math.abs(n.y) > .45 && Math.abs(n.y) >= Math.abs(n.x) ? n.y : 0, si = bmx && Math.abs(n.x) > .45 && !fi ? -n.x : 0;
+      if (Math.abs(n.y) < .3) S.latch = false; // sprinting off a lip shouldn't start a flip: let go, then push again
+      const fi = bmx && !S.latch && Math.abs(n.y) > .45 && Math.abs(n.y) >= Math.abs(n.x) ? n.y : 0, si = bmx && Math.abs(n.x) > .45 && !fi ? -n.x : 0;
       if (fi) S.flip += Math.sign(fi) * T.flip * dt; else level('flip', dt); if (si) S.spin += Math.sign(si) * T.spin * dt; else level('spin', dt);
       const tr = n.whip ? 'whip' : n.sup ? 'sup' : bmx && n.L ? 'noh' : bmx && n.R ? 'table' : null; if (tr && tr !== S.trick) snd.play('trick'); S.trick = tr; if (tr) S.trickT[tr] = (S.trickT[tr] || 0) + dt;
     }

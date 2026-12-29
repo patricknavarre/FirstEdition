@@ -30,7 +30,7 @@ It is a static site, so it can also be hosted as is, for example with GitHub Pag
 | Pause | Options | P |
 | Mute | Pause menu | M |
 
-Touch screens get an on-screen controller.
+Touch screens get an on-screen controller. Push the stick forward to sprint and pull it back to brake.
 
 ## Where things are
 
